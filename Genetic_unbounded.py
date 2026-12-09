@@ -82,7 +82,11 @@ def mutate(sol):
 # 5) insertion: children replace the old population, keep the best old one
 def insert(pop, children):
     best_old = max(pop, key=fitness)
-    children[0] = best_old[:]
+    best_child = max(children, key=fitness)
+
+    if fitness(best_old) > fitness(best_child):
+        children[0] = best_old
+
     return children
 
 
