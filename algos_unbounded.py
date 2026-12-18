@@ -1,8 +1,4 @@
-"""
-Unbounded knapsack: Genetic Algorithm (GA), Memetic Algorithm (MA) and exact DP.
-Ported from MA___GA_unbounded_solution.ipynb (same logic and same default parameters),
-but every function takes the problem as arguments so the GUI can call it on any instance.
-"""
+
 import random
 import time
 
@@ -22,7 +18,6 @@ class KnapsackUnbounded:
         self.population_size = population_size
         self.generations = generations
         self.mutation_chance = mutation_chance
-        # 3 orderings used by the "remove one copy and refill" move of the local search
         n = self.n
         self.refill_orders = (
             sorted(range(n), key=lambda i: prices[i] / weights[i], reverse=True),
@@ -30,7 +25,6 @@ class KnapsackUnbounded:
             sorted(range(n), key=lambda i: weights[i]),
         )
 
-    # ---------------- basic functions ----------------
     def total_weight(self, sol):
         return sum(s * w for s, w in zip(sol, self.w))
 
@@ -38,16 +32,14 @@ class KnapsackUnbounded:
         return sum(s * p for s, p in zip(sol, self.p))
 
     def fitness(self, sol):
-        # total price, -1 if the knapsack is too heavy
         if self.total_weight(sol) > self.cap:
             return -1
         return self.total_price(sol)
 
-    # ---------------- GA operators ----------------
     def random_solution(self):
         sol = [0] * self.n
         weight = 0
-        for _ in range(50):                                 # 50 attempts to add a copy
+        for _ in range(50):                                
             i = random.randint(0, self.n - 1)
             if weight + self.w[i] <= self.cap:
                 sol[i] += 1
@@ -81,7 +73,6 @@ class KnapsackUnbounded:
                 weight -= self.w[i]
         return sol
 
-    # ---------------- MA local search ----------------
     def hill_climbing(self, solution):
         cur = solution.copy()
         cur_w = self.total_weight(cur)
@@ -90,12 +81,10 @@ class KnapsackUnbounded:
         while True:
             best_fit = cur_p
             best_move = None
-            # 1) add one copy of item i
             for i in range(n):
                 if cur_w + W[i] <= C and cur_p + P[i] > best_fit:
                     best_fit = cur_p + P[i]
                     best_move = ("add", i)
-            # 2) replace one copy of item i by one copy of item j
             for i in range(n):
                 if cur[i] == 0:
                     continue
@@ -105,7 +94,6 @@ class KnapsackUnbounded:
                     if cur_w - W[i] + W[j] <= C and cur_p - P[i] + P[j] > best_fit:
                         best_fit = cur_p - P[i] + P[j]
                         best_move = ("replace", i, j)
-            # 3) remove one copy of item i, then greedily refill (3 orderings)
             for i in range(n):
                 if cur[i] == 0:
                     continue
@@ -139,7 +127,6 @@ class KnapsackUnbounded:
             cur_p = best_fit
         return cur
 
-    # ---------------- main loop ----------------
     def _run(self, initial_population, memetic):
         start = time.perf_counter()
         population = [s.copy() for s in initial_population]
@@ -178,7 +165,7 @@ class KnapsackUnbounded:
 def _run(weights, prices, capacity, seed, memetic):
     problem = KnapsackUnbounded(weights, prices, capacity)
     if seed is not None:
-        random.seed(seed)                      # same seed -> GA and MA start from the same population
+        random.seed(seed)                      
     initial = [problem.random_solution() for _ in range(problem.population_size)]
     if seed is not None:
         random.seed(seed + 10000)
@@ -194,7 +181,6 @@ def run_ma(weights, prices, capacity, seed=None):
 
 
 def dp_optimum(weights, prices, capacity):
-    """Exact optimum by dynamic programming. Returns (value, seconds)."""
     start = time.perf_counter()
     dp = [0] * (capacity + 1)
     for c in range(1, capacity + 1):

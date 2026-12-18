@@ -1,12 +1,4 @@
-"""
-Knapsack Solver - GA vs MA  (0-1 and Unbounded)
-Uses the same algorithms, parameters and metrics as the two notebooks
-(MA & GA bounded solution / MA & GA unbounded solution).
 
-Files needed in the same folder as this file:
-    algos_01.py, algos_unbounded.py
-and the dataset csv files either next to it or inside a "data" folder.
-"""
 import os
 import queue
 import threading
@@ -35,12 +27,9 @@ SEARCH_FOLDERS = [os.path.join(FOLDER, "data"), FOLDER,
 MODES = {"0-1 knapsack": algos_01, "Unbounded knapsack": algos_unbounded}
 MODE_TAG = {"0-1 knapsack": "(bounded)", "Unbounded knapsack": "(unbounded)"}
 
-C_GA, C_MA = "#4C72B0", "#DD8452"          # same colours as the notebooks
+C_GA, C_MA = "#4C72B0", "#DD8452"          
 BG = "#f4f6fa"
 ACCENT = "#2f5597"
-
-
-# ---------------------------------------------------------------- data helpers
 def parse_numbers(text):
     """'[46 40 42]', '46 40 42' or '46, 40, 42'  ->  [46, 40, 42]"""
     text = str(text).replace(",", " ").replace("[", " ").replace("]", " ")
@@ -81,13 +70,11 @@ class App:
         self.datasets = {}
         self.queue = queue.Queue()
         self.running = False
-        self.last = None            # last results (for the plots)
+        self.last = None           
 
         self.build_left()
         self.build_right()
         self.mode_changed()
-
-    # ------------------------------------------------------------- style
     def setup_style(self):
         s = ttk.Style()
         s.theme_use("clam")
@@ -105,16 +92,12 @@ class App:
         s.configure("Treeview", rowheight=26, font=("Segoe UI", 10))
         s.configure("Treeview.Heading", font=("Segoe UI", 10, "bold"))
         s.configure("TNotebook.Tab", padding=(14, 6), font=("Segoe UI", 10))
-
-    # ------------------------------------------------------------- left panel
     def build_left(self):
         left = ttk.Frame(self.root, padding=(14, 12, 6, 12))
         left.pack(side="left", fill="y")
 
         ttk.Label(left, text="Knapsack Solver", style="Title.TLabel").pack(anchor="w")
         ttk.Label(left, text="Genetic vs Memetic Algorithm", style="Sub.TLabel").pack(anchor="w", pady=(0, 10))
-
-        # --- problem
         box = ttk.LabelFrame(left, text="1. Problem", style="Card.TLabelframe", padding=10)
         box.pack(fill="x", pady=4)
         ttk.Label(box, text="Variant").grid(row=0, column=0, sticky="w")
@@ -137,8 +120,6 @@ class App:
         ttk.Button(row_frame, text="Load", command=self.load_instance).pack(side="left", padx=6)
         self.count_label = ttk.Label(row_frame, text="", style="Sub.TLabel")
         self.count_label.pack(side="left")
-
-        # --- instance
         box = ttk.LabelFrame(left, text="2. Instance (you can also type your own)",
                              style="Card.TLabelframe", padding=10)
         box.pack(fill="x", pady=4)
@@ -153,8 +134,6 @@ class App:
         self.cap_e.grid(row=2, column=1, sticky="w", pady=3)
         self.info_label = ttk.Label(box, text="", style="Sub.TLabel")
         self.info_label.grid(row=3, column=0, columnspan=2, sticky="w")
-
-        # --- run settings
         box = ttk.LabelFrame(left, text="3. Run", style="Card.TLabelframe", padding=10)
         box.pack(fill="x", pady=4)
         ttk.Label(box, text="Algorithm").grid(row=0, column=0, sticky="w")
@@ -180,15 +159,11 @@ class App:
         self.progress.pack(fill="x")
         self.status = ttk.Label(left, text="Ready", style="Sub.TLabel", wraplength=330)
         self.status.pack(anchor="w", pady=4)
-
-    # ------------------------------------------------------------- right panel
     def build_right(self):
         right = ttk.Frame(self.root, padding=(6, 12, 14, 12))
         right.pack(side="left", fill="both", expand=True)
         self.tabs = ttk.Notebook(right)
         self.tabs.pack(fill="both", expand=True)
-
-        # results table
         t1 = ttk.Frame(self.tabs, padding=8)
         self.tabs.add(t1, text="Results")
         cols = ("Algorithm", "Avg value", "Best value", "Worst value", "Weight / Cap",
@@ -203,12 +178,8 @@ class App:
         self.summary = tk.Text(t1, height=14, wrap="word", relief="flat", bg="white",
                                font=("Consolas", 10), state="disabled")
         self.summary.pack(fill="both", expand=True, pady=(4, 0))
-
-        # plots
         self.fig_conv = self.make_plot_tab("Convergence")
         self.fig_comp = self.make_plot_tab("Comparison")
-
-        # details
         t4 = ttk.Frame(self.tabs, padding=8)
         self.tabs.add(t4, text="Solutions")
         self.details = tk.Text(t4, wrap="word", relief="flat", bg="white",
@@ -226,8 +197,6 @@ class App:
         canvas.get_tk_widget().pack(fill="both", expand=True)
         fig.canvas_ref = canvas
         return fig
-
-    # ------------------------------------------------------------- data loading
     def mode_changed(self):
         self.datasets = find_datasets(self.mode.get())
         names = list(self.datasets)
@@ -267,8 +236,6 @@ class App:
             entry.delete(0, "end")
             entry.insert(0, str(text).strip("[] "))
         self.info_label.config(text=f"{len(parse_numbers(row['Weights']))} items")
-
-    # ------------------------------------------------------------- running
     def read_inputs(self):
         try:
             weights = parse_numbers(self.weights_e.get())
@@ -347,8 +314,6 @@ class App:
         except queue.Empty:
             pass
         self.root.after(100, self.poll)
-
-    # ------------------------------------------------------------- show results
     def finish(self, out):
         self.running = False
         self.run_btn.config(state="normal")
@@ -431,8 +396,6 @@ class App:
         widget.delete("1.0", "end")
         widget.insert("end", text)
         widget.config(state="disabled")
-
-    # ------------------------------------------------------------- plots
     def draw_convergence(self, out):
         fig = self.fig_conv
         if fig is None:
@@ -444,7 +407,7 @@ class App:
             hist = np.array([r["history"] for r in out["runs"][name]], dtype=float)
             color = C_GA if name == "GA" else C_MA
             if opt:
-                curve = (opt - hist) / opt * 100              # gap of the best-so-far solution
+                curve = (opt - hist) / opt * 100              
                 ylabel = "Gap to optimum (%)  [symlog scale]"
             else:
                 curve = hist
